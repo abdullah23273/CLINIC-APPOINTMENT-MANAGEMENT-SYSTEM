@@ -1,9 +1,11 @@
 package com.clinic;
 
+import com.clinic.ui.AppContext;
+import com.clinic.ui.MainShellView;
+import java.nio.file.Path;
+import java.util.Objects;
 import javafx.application.Application;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
-import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,10 +24,16 @@ public class ClinicApp extends Application {
   @Override
   public void start(Stage primaryStage) {
     LOG.info("Starting Clinic Appointment Management System");
-    Label label = new Label("Clinic Appointment Management System");
-    StackPane root = new StackPane(label);
-    Scene scene = new Scene(root, 1024, 680);
-    primaryStage.setTitle("Clinic Appointment Management System");
+    AppContext context = new AppContext(Path.of("data"));
+    MainShellView shell = new MainShellView(context);
+    Scene scene = new Scene(shell.getRoot(), 1160, 740);
+    scene.getStylesheets().add(
+        Objects.requireNonNull(getClass().getResource("/styles/clinic.css")).toExternalForm());
+
+    String clinicName = context.getSettingsService().getSettings().getClinicName();
+    primaryStage.setTitle(clinicName + " — Appointment Management");
+    primaryStage.setMinWidth(960);
+    primaryStage.setMinHeight(640);
     primaryStage.setScene(scene);
     primaryStage.show();
   }
