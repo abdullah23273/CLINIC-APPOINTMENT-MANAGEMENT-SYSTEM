@@ -6,7 +6,6 @@ import java.io.File;
 import java.time.LocalDate;
 import java.util.List;
 import javafx.beans.property.SimpleStringProperty;
-import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -79,12 +78,15 @@ public class PatientsView {
     phoneCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getPhone()));
     TableColumn<Patient, String> emailCol = new TableColumn<>("Email");
     emailCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEmail()));
+    TableColumn<Patient, String> ageCol = new TableColumn<>("Age");
+    ageCol.setCellValueFactory(c -> new SimpleStringProperty(
+        String.valueOf(c.getValue().getAge(LocalDate.now()))));
     TableColumn<Patient, String> seniorCol = new TableColumn<>("Category");
     seniorCol.setCellValueFactory(c -> new SimpleStringProperty(
         c.getValue().isSeniorCitizen(LocalDate.now()) ? "Senior (20%)" : "Regular"));
 
     table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
-    table.getColumns().addAll(idCol, nameCol, phoneCol, emailCol, seniorCol);
+    table.getColumns().addAll(idCol, nameCol, phoneCol, emailCol, ageCol, seniorCol);
     table.getSelectionModel().selectedItemProperty().addListener(
         (obs, oldVal, selected) -> populateForm(selected));
   }
@@ -188,7 +190,6 @@ public class PatientsView {
   }
 
   private void refreshTable(String query) {
-    table.setItems(FXCollections.observableArrayList(
-        context.getPatientService().searchPatients(query)));
+    UiTableHelper.setSortableItems(table, context.getPatientService().searchPatients(query));
   }
 }

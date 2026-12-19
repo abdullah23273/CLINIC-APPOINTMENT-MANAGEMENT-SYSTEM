@@ -9,7 +9,6 @@ import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
 import javafx.beans.property.SimpleStringProperty;
-import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -198,7 +197,6 @@ public class DoctorsView {
   }
 
   private void refreshTable(String query) {
-    table.setItems(FXCollections.observableArrayList(
-        context.getDoctorService().searchDoctors(query)));
+    UiTableHelper.setSortableItems(table, context.getDoctorService().searchDoctors(query));
   }
 }

@@ -93,6 +93,12 @@ public class AppointmentsView {
   private void configureTable() {
     TableColumn<Appointment, String> idCol = new TableColumn<>("ID");
     idCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getId()));
+    TableColumn<Appointment, String> patientCol = new TableColumn<>("Patient");
+    patientCol.setCellValueFactory(c -> new SimpleStringProperty(
+        resolvePatientName(c.getValue().getPatientId())));
+    TableColumn<Appointment, String> doctorCol = new TableColumn<>("Doctor");
+    doctorCol.setCellValueFactory(c -> new SimpleStringProperty(
+        resolveDoctorName(c.getValue().getDoctorId())));
     TableColumn<Appointment, String> dateCol = new TableColumn<>("Date");
     dateCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getDate().toString()));
     TableColumn<Appointment, String> timeCol = new TableColumn<>("Time");
@@ -100,13 +106,14 @@ public class AppointmentsView {
         c.getValue().getStartTime() + "-" + c.getValue().getEndTime()));
     TableColumn<Appointment, String> statusCol = new TableColumn<>("Status");
     statusCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getStatus().name()));
+    UiTableHelper.applyStatusBadgeFactory(statusCol);
     TableColumn<Appointment, String> feeCol = new TableColumn<>("Fee");
     feeCol.setCellValueFactory(c -> new SimpleStringProperty(
         String.format("%.2f (%s)", c.getValue().getFeeCharged(),
             c.getValue().getDiscountApplied())));
 
     table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
-    table.getColumns().addAll(idCol, dateCol, timeCol, statusCol, feeCol);
+    table.getColumns().addAll(idCol, patientCol, doctorCol, dateCol, timeCol, statusCol, feeCol);
     table.getSelectionModel().selectedItemProperty().addListener(
         (obs, oldVal, selected) -> populateForm(selected));
   }
@@ -299,8 +306,23 @@ public class AppointmentsView {
   }
 
   private void refreshTable() {
-    table.setItems(FXCollections.observableArrayList(
+    UiTableHelper.setSortableItems(
+        table,
         context.getAppointmentService().searchAppointments(
-            searchField.getText(), filterDate.getValue(), filterStatus.getValue())));
+            searchField.getText(), filterDate.getValue(), filterStatus.getValue()));
+  }
+
+  private String resolvePatientName(String patientId) {
+    return patientBox.getItems().stream()
+        .filter(p -> p.getId().equals(patientId))
+        .map(Patient::getFullName)
+        .findFirst().orElse(patientId);
+  }
+
+  private String resolveDoctorName(String doctorId) {
+    return doctorBox.getItems().stream()
+        .filter(d -> d.getId().equals(doctorId))
+        .map(Doctor::getFullName)
+        .findFirst().orElse(doctorId);
   }
 }

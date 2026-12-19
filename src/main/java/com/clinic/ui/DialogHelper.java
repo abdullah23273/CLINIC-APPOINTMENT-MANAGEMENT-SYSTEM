@@ -25,7 +25,10 @@ public final class DialogHelper {
       action.run();
     } catch (ClinicException ex) {
       LOG.warn("Handled application error: {}", ex.getMessage());
-      showError("Action Could Not Be Completed", ex.getMessage());
+      showError("Validation / Scheduling Notice", ex.getMessage());
+    } catch (NumberFormatException ex) {
+      LOG.warn("Invalid numeric input: {}", ex.getMessage());
+      showError("Invalid Number", "Please enter a valid numeric value.");
     } catch (RuntimeException ex) {
       LOG.error("Unexpected UI error", ex);
       showError("Unexpected Error", "An unexpected error occurred: " + ex.getMessage());
@@ -38,7 +41,7 @@ public final class DialogHelper {
   public static void showInfo(String title, String message) {
     Alert alert = new Alert(Alert.AlertType.INFORMATION);
     alert.setTitle(title);
-    alert.setHeaderText(null);
+    alert.setHeaderText(title);
     alert.setContentText(message);
     alert.showAndWait();
   }
@@ -49,7 +52,7 @@ public final class DialogHelper {
   public static void showError(String title, String message) {
     Alert alert = new Alert(Alert.AlertType.ERROR);
     alert.setTitle(title);
-    alert.setHeaderText(null);
+    alert.setHeaderText(title);
     alert.setContentText(message);
     alert.showAndWait();
   }
@@ -60,7 +63,7 @@ public final class DialogHelper {
   public static boolean confirm(String title, String message) {
     Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
     alert.setTitle(title);
-    alert.setHeaderText(null);
+    alert.setHeaderText(title);
     alert.setContentText(message);
     Optional<ButtonType> choice = alert.showAndWait();
     return choice.isPresent() && choice.get() == ButtonType.OK;

@@ -1,0 +1,169 @@
+================================================================================
+CLINIC APPOINTMENT MANAGEMENT SYSTEM - IMPLEMENTATION SUMMARY
+================================================================================
+Project: Clinic Appointment Management System (v1.0.0)
+Team:    Muhammad Abdullah Rashid (71509) & Narmeen Ubaid (71508)
+Date:    2026-12-19
+
+--------------------------------------------------------------------------------
+1. GUI ENHANCEMENTS
+--------------------------------------------------------------------------------
+- Theme & Styling (src/main/resources/styles/clinic.css):
+  * Updated the JavaFX stylesheet with a clean medical-desktop palette (#F1F5F9
+    canvas, #FFFFFF cards with subtle drop shadows, #0F172A sidebar, #0D9488
+    teal primary actions, and semantic blue/amber/green/red accents).
+  * Added alternating table row striping, crisp column header styling, focus
+    highlights on input controls, and status badge CSS classes
+    (badge-completed, badge-pending, badge-cancelled, badge-missed).
+- Sidebar & Navigation (MainShellView.java):
+  * Added a brand header ("CarePlus Clinic" / "Appointment & Billing Suite") and
+    a bottom footer ("v1.0.0 - Fictional Demo Data") while keeping navigation
+    across Dashboard, Patients, Doctors, Appointments, Reports, and Settings.
+- Dashboard Analytics & Charts (DashboardView.java):
+  * Enhanced the 6 live statistic cards (Total Patients, Total Doctors, Today's
+    Appointments, Pending, Completed, Monthly Realized Revenue) with distinct
+    semantic colors.
+  * Added a JavaFX PieChart ("Appointments by Status") showing live counts of
+    Completed, Pending, Cancelled, and Missed appointments.
+  * Added a JavaFX BarChart ("Top Specializations") showing appointment counts
+    for the top 6 medical specializations.
+  * Updated Today's Appointments table to display resolved Patient and Doctor
+    names alongside color-coded Status badges.
+- Sortable & Readable Tables (UiTableHelper.java, PatientsView, DoctorsView,
+  AppointmentsView):
+  * Added UiTableHelper.setSortableItems(...) using JavaFX SortedList bound to
+    each table's comparatorProperty() so every table is both searchable and
+    column-sortable.
+  * Added an Age column in PatientsView.
+  * Added resolved Patient Name and Doctor Name columns plus status badge cell
+    rendering in AppointmentsView.
+
+--------------------------------------------------------------------------------
+2. DUMMY DATA DETAILS (FICTIONAL DEMONSTRATION DATASET)
+--------------------------------------------------------------------------------
+Implemented in SampleDataSeeder.java (all records are fictional demo data):
+- Patients: 52 fictional patients (PAT-1001 to PAT-1052) with full names,
+  phone numbers, demo emails, dates of birth (including senior citizens >= 60
+  years old), and medical notes.
+- Doctors: 14 fictional doctors (DOC-2001 to DOC-2014) across 14 specializations
+  (General Physician, Cardiology, Dermatology, Pediatrics, Orthopedics,
+  Neurology, ENT, Gynecology, Ophthalmology, Psychiatry, Endocrinology,
+  Pulmonology, Gastroenterology, Dentistry), with Mon-Sat 09:00-17:00
+  availability (30-minute slots) and consultation fees from 1800 to 4000.
+- Appointments: 112 interconnected fictional appointments spread across 14
+  working days around the current date (8 non-overlapping slots per day across
+  doctors), covering:
+  * COMPLETED appointments (past dates and selected today visits)
+  * PENDING / scheduled appointments (today and upcoming dates)
+  * CANCELLED appointments
+  * MISSED appointments
+- Fee Calculation: Every seeded appointment is booked through
+  AppointmentService.bookAppointment(...), applying the Strategy pattern
+  (Follow-up 30% > Senior Citizen 20% > Regular 0%) and preventing overlaps.
+
+--------------------------------------------------------------------------------
+3. FILES CREATED, MODIFIED, AND DELETED
+--------------------------------------------------------------------------------
+Created:
+- src/main/java/com/clinic/ui/UiTableHelper.java
+- IMPLEMENTATION_SUMMARY.txt
+
+Modified:
+- src/main/java/com/clinic/service/SampleDataSeeder.java
+- src/main/java/com/clinic/ui/DashboardView.java
+- src/main/java/com/clinic/ui/PatientsView.java
+- src/main/java/com/clinic/ui/DoctorsView.java
+- src/main/java/com/clinic/ui/AppointmentsView.java
+- src/main/java/com/clinic/ui/MainShellView.java
+- src/main/java/com/clinic/ui/DialogHelper.java
+- src/main/resources/styles/clinic.css
+- src/test/java/com/clinic/service/ServiceCoverageAndSearchTest.java
+
+Deleted (runtime data cleanup before re-seeding):
+- Old runtime JSON files in data/ were cleared prior to verification so the
+  expanded 52/14/112 dataset seeded cleanly on launch (data/ is gitignored).
+
+--------------------------------------------------------------------------------
+4. ARCHITECTURE & DESIGN PATTERNS
+--------------------------------------------------------------------------------
+- Preserved the existing three-layer architecture (Presentation -> Service ->
+  Repository) with constructor-based dependency injection in AppContext.java.
+- Preserved all SOLID principles and all three design patterns:
+  * Strategy: FeeCalculationStrategy (Regular, SeniorCitizen, FollowUp)
+  * Observer: DashboardSubject / DashboardNotifier / DashboardObserver
+  * Adapter: FileStorageAdapter / JsonFileStorageAdapter
+- No existing business logic in AppointmentService, PatientService,
+  DoctorService, or ReportService was rewritten.
+
+--------------------------------------------------------------------------------
+5. DATABASE / JSON STORAGE CHANGES
+--------------------------------------------------------------------------------
+- Retained the existing Gson + Java NIO JSON persistence (data/patients.json,
+  data/doctors.json, data/appointments.json, data/settings.json).
+- SampleDataSeeder.seedIfEmpty(...) checks whether both patient and doctor
+  repositories are empty before seeding, ensuring no duplicate records are
+  created on subsequent launches.
+- Verified generated runtime files after launching the JAR:
+  * data/patients.json (10,906 bytes)
+  * data/doctors.json (6,593 bytes)
+  * data/appointments.json (16,384 bytes)
+
+--------------------------------------------------------------------------------
+6. VALIDATION & ERROR-HANDLING IMPROVEMENTS
+--------------------------------------------------------------------------------
+- Updated DialogHelper.runSafely(...) to catch NumberFormatException separately
+  with a clear "Invalid Number" dialog in addition to ClinicException handling.
+- Added consistent dialog header text in showInfo, showError, and confirm.
+- Preserved all existing domain validations (InputValidator, custom exceptions,
+  try-with-resources, and SLF4J logging).
+
+--------------------------------------------------------------------------------
+7. TESTS EXECUTED AND RESULTS
+--------------------------------------------------------------------------------
+Command: mvn clean verify
+- Checkstyle (Google Java Style): 0 violations across all 54 main source files.
+- Unit, Parameterized, Mockito & Integration Tests (JUnit 5):
+  * FeeStrategyTest: 6 tests, 0 failures
+  * AppointmentServiceTest: 6 tests, 0 failures
+  * ClinicIntegrationTest: 1 test, 0 failures
+  * LegacyCsvImporterCharacterizationTest: 3 tests, 0 failures
+  * PatientAndDoctorServiceTest: 5 tests, 0 failures
+  * ServiceCoverageAndSearchTest: 4 tests, 0 failures
+  * Total: 25 tests run, 0 failures, 0 errors, 0 skipped.
+- JaCoCo Line Coverage (minimum gate 70% on service and repository):
+  * com.clinic.service: 93.0% (398 / 428 lines)
+  * com.clinic.repository: 95.0% (38 / 40 lines)
+  * com.clinic.pattern: 79.2% (57 / 72 lines)
+  * com.clinic.exception: 85.7% (12 / 14 lines)
+  * com.clinic.model: 69.5% (123 / 177 lines)
+
+--------------------------------------------------------------------------------
+8. MAVEN BUILD & EXECUTABLE JAR VERIFICATION
+--------------------------------------------------------------------------------
+- mvn clean verify: BUILD SUCCESS (shaded executable JAR built at
+  target/clinic-appointment-system-1.0.0.jar).
+- Executable JAR launch check: Ran
+  `java -jar target/clinic-appointment-system-1.0.0.jar` on JDK 21.0.13.1;
+  the JavaFX application launched cleanly, remained running for the 6-second
+  verification window without exiting or throwing errors, and populated data/.
+
+--------------------------------------------------------------------------------
+9. REMAINING ISSUES OR LIMITATIONS
+--------------------------------------------------------------------------------
+- JavaFX UI classes (com.clinic.ui) are verified manually via application
+  launch rather than automated TestFX UI tests (0% automated coverage on UI).
+- If an older data/ directory already exists with fewer records,
+  SampleDataSeeder will not overwrite it; delete data/ to trigger a fresh seed.
+
+--------------------------------------------------------------------------------
+10. EXACT COMMANDS TO RUN THE APPLICATION
+--------------------------------------------------------------------------------
+Build and run all checks/tests:
+  mvn clean verify
+
+Run the executable JAR:
+  java -jar target/clinic-appointment-system-1.0.0.jar
+
+Run via JavaFX Maven plugin:
+  mvn javafx:run
+================================================================================

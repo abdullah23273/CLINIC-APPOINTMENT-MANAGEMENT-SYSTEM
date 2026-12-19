@@ -7,6 +7,8 @@ import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 /**
@@ -26,17 +28,14 @@ public class MainShellView {
     ReportsView reports = new ReportsView(context);
     SettingsView settings = new SettingsView(context);
 
-    sidebar.getStyleClass().add("sidebar");
-    Label title = new Label("CarePlus Clinic");
-    title.getStyleClass().add("sidebar-title");
-    sidebar.getChildren().add(title);
-
+    buildSidebarHeader();
     addNav("Dashboard", dashboard::getView);
     addNav("Patients", patients::getView);
     addNav("Doctors", doctors::getView);
     addNav("Appointments", appointments::getView);
     addNav("Reports", reports::getView);
     addNav("Settings & About", settings::getView);
+    buildSidebarFooter();
 
     root.setLeft(sidebar);
     select("Dashboard", dashboard::getView);
@@ -44,6 +43,23 @@ public class MainShellView {
 
   public BorderPane getRoot() {
     return root;
+  }
+
+  private void buildSidebarHeader() {
+    sidebar.getStyleClass().add("sidebar");
+    Label title = new Label("CarePlus Clinic");
+    title.getStyleClass().add("sidebar-title");
+    Label subtitle = new Label("Appointment & Billing Suite");
+    subtitle.getStyleClass().add("sidebar-subtitle");
+    sidebar.getChildren().addAll(title, subtitle);
+  }
+
+  private void buildSidebarFooter() {
+    Region spacer = new Region();
+    VBox.setVgrow(spacer, Priority.ALWAYS);
+    Label footer = new Label("v1.0.0 • Fictional Demo Data");
+    footer.getStyleClass().add("sidebar-footer");
+    sidebar.getChildren().addAll(spacer, footer);
   }
 
   private void addNav(String label, Supplier<Node> viewSupplier) {
