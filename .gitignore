@@ -1,0 +1,10 @@
+target/
+*.log
+*.iml
+.idea/
+.vscode/
+.classpath
+.project
+.settings/
+data/
+*.zip
