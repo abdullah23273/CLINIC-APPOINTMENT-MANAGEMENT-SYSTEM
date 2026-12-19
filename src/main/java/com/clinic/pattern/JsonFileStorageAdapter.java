@@ -4,6 +4,7 @@ import com.clinic.exception.StorageException;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonParseException;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializer;
 import java.io.BufferedReader;
@@ -13,6 +14,7 @@ import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -22,7 +24,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * JSON file storage adapter backed by Gson and Java NIO with try-with-resources.
+ * JSON file storage adapter backed by Gson and Java NIO with atomic writes and safe recovery.
  */
 public class JsonFileStorageAdapter implements FileStorageAdapter {
 
@@ -56,6 +58,10 @@ public class JsonFileStorageAdapter implements FileStorageAdapter {
     try (BufferedReader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
       List<T> loaded = gson.fromJson(reader, listType);
       return loaded == null ? new ArrayList<>() : new ArrayList<>(loaded);
+    } catch (JsonParseException ex) {
+      LOG.error("Corrupted JSON list in {} — backing up and recovering empty list", path, ex);
+      backupCorruptedFile(path);
+      return new ArrayList<>();
     } catch (IOException | RuntimeException ex) {
       LOG.error("Failed to read JSON list from {}", path, ex);
       throw new StorageException("Could not read data file: " + path.getFileName(), ex);
@@ -74,6 +80,10 @@ public class JsonFileStorageAdapter implements FileStorageAdapter {
     }
     try (BufferedReader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
       return Optional.ofNullable(gson.fromJson(reader, clazz));
+    } catch (JsonParseException ex) {
+      LOG.error("Corrupted JSON object in {} — backing up and using defaults", path, ex);
+      backupCorruptedFile(path);
+      return Optional.empty();
     } catch (IOException | RuntimeException ex) {
       LOG.error("Failed to read JSON object from {}", path, ex);
       throw new StorageException("Could not read settings file: " + path.getFileName(), ex);
@@ -91,12 +101,23 @@ public class JsonFileStorageAdapter implements FileStorageAdapter {
       if (parent != null) {
         Files.createDirectories(parent);
       }
-      try (BufferedWriter writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
+      Path tempFile = path.resolveSibling(path.getFileName() + ".tmp");
+      try (BufferedWriter writer = Files.newBufferedWriter(tempFile, StandardCharsets.UTF_8)) {
         gson.toJson(data, writer);
       }
+      Files.move(tempFile, path, StandardCopyOption.REPLACE_EXISTING);
     } catch (IOException ex) {
       LOG.error("Failed to write JSON to {}", path, ex);
       throw new StorageException("Could not save data file: " + path.getFileName(), ex);
+    }
+  }
+
+  private void backupCorruptedFile(Path path) {
+    try {
+      Path backup = path.resolveSibling(path.getFileName() + ".corrupt.bak");
+      Files.move(path, backup, StandardCopyOption.REPLACE_EXISTING);
+    } catch (IOException ex) {
+      LOG.warn("Could not move corrupted file {} to backup", path, ex);
     }
   }
 }

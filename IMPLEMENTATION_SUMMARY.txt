@@ -167,3 +167,41 @@ Run the executable JAR:
 Run via JavaFX Maven plugin:
   mvn javafx:run
 ================================================================================
+
+
+================================================================================
+11. STARTUP JSON CORRUPTION FIX & STORAGE HARDENING (2026-12-19)
+================================================================================
+Root Cause:
+- data/appointments.json was truncated at exactly 16,384 bytes inside record
+  $[50].endTime ("endTime": "10), caused by an earlier forced process stop
+  while JsonFileStorageAdapter was writing directly to the target file.
+- data/patients.json (52 records) and data/doctors.json (14 records) were valid.
+
+Backup & Data Repair:
+- Backed up all existing data/*.json files to data/backup_before_repair/ prior
+  to modification.
+- Cleared the corrupted runtime data/*.json files and regenerated a complete,
+  interconnected demo dataset on launch via SampleDataSeeder:
+  * data/patients.json: VALID (52 records, 10,906 bytes)
+  * data/doctors.json: VALID (14 records, 6,593 bytes)
+  * data/appointments.json: VALID (112 records, 36,326 bytes)
+
+Code Changes:
+- Modified src/main/java/com/clinic/pattern/JsonFileStorageAdapter.java:
+  * Atomic/safe writes: serializes JSON to a sibling .tmp file first and
+    moves it to the target path with StandardCopyOption.REPLACE_EXISTING so
+    interrupted writes cannot truncate live JSON files.
+  * Graceful corruption recovery: catches JsonParseException in readList(...)
+    and readObject(...), moves the corrupted file to <filename>.corrupt.bak,
+    logs the error via SLF4J, and returns an empty list / Optional.empty()
+    instead of crashing the JavaFX GUI on startup.
+- Created src/test/java/com/clinic/pattern/JsonFileStorageAdapterTest.java:
+  * Verifies corrupted JSON list/object backup and recovery plus atomic writes.
+
+Verification:
+- mvn clean verify: BUILD SUCCESS, 0 Checkstyle violations, 27/27 tests passed,
+  JaCoCo coverage gate met.
+- mvn javafx:run: Launched cleanly, stayed alive for the 15-second verification
+  window, seeded valid JSON files, and opened the JavaFX dashboard.
+================================================================================
