@@ -2,10 +2,6 @@
 
 A JavaFX 21 desktop application for managing clinic patients, doctors, availability schedules, appointment bookings, discounted fee calculation, and daily/monthly reports.
 
-**Team:**
-- Muhammad Abdullah Rashid (71509)
-- Narmeen Ubaid (71508)
-
 ## Technology Stack
 - Java 21 (compiled with `--release 17` for Java 17+ compatibility)
 - JavaFX 21
