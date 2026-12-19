@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pmd xmlns="http://pmd.sourceforge.net/report/2.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pmd.sourceforge.net/report/2.0.0 https://pmd.github.io/schema/report_2_0_0.xsd" version="7.3.0" timestamp="2026-12-19T18:10:33.965">
+<file name="C:\Users\HP\.gemini\antigravity\scratch\clinic-appointment-system\src\main\java\com\clinic\model\Appointment.java">
+<violation beginline="28" endline="39" begincolumn="21" endcolumn="20" rule="ExcessiveParameterList" ruleset="Design" package="com.clinic.model" class="Appointment" method="Appointment" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.3.0/pmd_rules_java_design.html#excessiveparameterlist" priority="3">
+Avoid long parameter lists.
+</violation>
+</file>
+<file name="C:\Users\HP\.gemini\antigravity\scratch\clinic-appointment-system\src\main\java\com\clinic\model\Doctor.java">
+<violation beginline="16" endline="23" begincolumn="16" endcolumn="39" rule="ExcessiveParameterList" ruleset="Design" package="com.clinic.model" class="Doctor" method="Doctor" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.3.0/pmd_rules_java_design.html#excessiveparameterlist" priority="3">
+Avoid long parameter lists.
+</violation>
+</file>
+</pmd>
